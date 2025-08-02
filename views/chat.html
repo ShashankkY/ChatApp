@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Privexa - Direct Chat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      height: 100vh;
+      display: flex;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    /* Sidebar Styles */
+    aside {
+      width: 320px;
+      background: #ffffff;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #ffffff;
+    }
+
+    .sidebar-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-header p {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+
+    #groupsBtn {
+      margin: 16px 24px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.875rem;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    #groupsBtn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .contacts-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-title {
+      padding: 16px 24px 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    #contactsList {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    #contactsList li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #contactsList li:hover {
+      background: #f8fafc;
+    }
+
+    #contactsList li.active {
+      background: #eff6ff;
+      border-left: 3px solid #667eea;
+    }
+
+    .contact-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .contact-details h4 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 2px;
+    }
+
+    .contact-details p {
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    .delete-btn {
+      background: #ef4444;
+      border: none;
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: all 0.2s ease;
+      opacity: 0;
+    }
+
+    #contactsList li:hover .delete-btn {
+      opacity: 1;
+    }
+
+    .delete-btn:hover {
+      background: #dc2626;
+    }
+
+    .add-contact {
+      padding: 24px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .add-contact input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      margin-bottom: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .add-contact input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .add-contact button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.875rem;
+      transition: all 0.3s ease;
+    }
+
+    .add-contact button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Main Chat Area */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .chat-header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-header h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .chat-header .status {
+      font-size: 0.875rem;
+      color: #64748b;
+    }
+
+    #messages {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #f8fafc;
+    }
+
+    .message {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      line-height: 1.5;
+      font-size: 0.875rem;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .message.own {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #ffffff;
+      align-self: flex-end;
+      border-bottom-right-radius: 6px;
+    }
+
+    .message.other {
+      background: #ffffff;
+      color: #1e293b;
+      align-self: flex-start;
+      border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .message-time {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .message-input-container {
+      padding: 20px 24px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    #form {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border-radius: 24px;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    #form input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 20px;
+      outline: none;
+      font-size: 0.875rem;
+      background: transparent;
+    }
+
+    #form input[type="text"]::placeholder {
+      color: #9ca3af;
+    }
+
+    .file-upload {
+      position: relative;
+      cursor: pointer;
+    }
+
+    #fileUpload {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .file-upload-icon {
+      padding: 8px;
+      color: #64748b;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .file-upload:hover .file-upload-icon {
+      background: #e2e8f0;
+      color: #667eea;
+    }
+
+    #form button[type="submit"] {
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: 50%;
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: all 0.3s ease;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #form button[type="submit"]:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      aside {
+        width: 280px;
+      }
+      
+      .message {
+        max-width: 85%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        flex-direction: column;
+      }
+      
+      aside {
+        width: 100%;
+        height: 40vh;
+      }
+      
+      main {
+        height: 60vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="sidebar-header">
+      <h1>Privexa</h1>
+      <p>Direct Messages</p>
+    </div>
+    
+    <button id="groupsBtn">
+      <i class="fas fa-users"></i>
+      Go to Groups
+    </button>
+    
+    <div class="contacts-section">
+      <div class="section-title">Contacts</div>
+      <ul id="contactsList">
+        <!-- Contacts will be populated here -->
+      </ul>
+    </div>
+    
+    <div class="add-contact">
+      <form id="addContactForm">
+        <input type="tel" name="phone" placeholder="Add contact phone number" required />
+        <button type="submit">
+          <i class="fas fa-plus"></i> Add Contact
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <main>
+    <div class="chat-header">
+      <div class="contact-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <div>
+        <h2>Direct Chat</h2>
+        <div class="status">Select a contact to start chatting</div>
+      </div>
+    </div>
+    
+    <div id="messages">
+      <!-- Messages will be populated here -->
+    </div>
+    
+    <div class="message-input-container">
+      <form id="form">
+        <input id="input" type="text" placeholder="Type a message..." />
+        <div class="file-upload">
+          <input type="file" id="fileUpload" />
+          <i class="fas fa-paperclip file-upload-icon"></i>
+        </div>
+        <button type="submit">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/chat.js"></script>
+  
+</body>
+</html>
